@@ -2107,6 +2107,9 @@ async function restoreSession(boot: SavedSession) {
     if (error instanceof HuddleTakenError) {
       const channelId = saved.sourceChannelId ?? saved.channelId;
       await joinsSettled(channelId, room.callId);
+      // Still joining, as when shutting down cut the wait short: that join may
+      // yet fail, so this session stays saved for another pass.
+      if (huddleJoining(channelId, room.callId)) return;
       if (huddleHeld(channelId, room.callId)) {
         if (hostedSession) {
           hosted.delete(saved.id);
